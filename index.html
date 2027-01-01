@@ -2,10 +2,15 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icoon/icoon-180.png">
+<meta name="apple-mobile-web-app-title" content="Hist. kaart">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0d14" media="(prefers-color-scheme: dark)">
 <title>Historische kaart</title>
 <meta name="description" content="Historische kaarten van Vlaanderen en België op een tijdlijn, met een schuifbalk naar de kaart van nu.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231e32be'/%3E%3Cpath d='M16 5 24 27 16 21.500 8 27Z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="icoon/icoon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=JetBrains+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="lib/ol.css">
@@ -13,7 +18,7 @@
 /* Kleuren: licht en donker volgen de instelling van het toestel */
 :root{color-scheme:light dark;--paper:light-dark(#ffffff,#0b0d14);--paper-2:light-dark(#f4f5f8,#161a26);--line:light-dark(#d9dce3,#2c3244);--ink:light-dark(#040707,#f3f4f7);--muted:light-dark(#555b66,#a7aebc);--blauw:light-dark(#1e32be,#8e9bff);--op-blauw:light-dark(#ffffff,#0b0d14);--blauw-tint:light-dark(#e8ebfa,#1c2353);--cyaan-t:light-dark(#0b6fa8,#6cc4f2);--rood:light-dark(#d7261e,#ff6b5e);--tk-blauw:light-dark(#1e32be,#8e9bff);--tk-rood:light-dark(#9e0301,#ff2f16);--tk-groen:light-dark(#045634,#75f77e);--tk-oranje:light-dark(#a65f00,#e7a375);--tk-paars:light-dark(#983ce9,#be48ff);--tk-magenta:light-dark(#b52c92,#f378b7)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Montserrat,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Montserrat,"Segoe UI",Arial,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 h1,h2,h3{line-height:1.1;margin:0}
 a{color:inherit}
 button,input,select{font:inherit;color:inherit}
@@ -41,9 +46,15 @@ header h1{font-size:18px;font-weight:800;letter-spacing:-.2px}
 <script src="lagen.js"></script>
 <script src="kaart.js"></script>
 <script>
+/* Chrome biedt het installeren soms aan voor de kaart er staat: bewaar het aanbod */
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.KAARTINSTAL=e;dispatchEvent(new Event('kaartinstal'))});
+addEventListener('appinstalled',()=>{window.KAARTINSTAL=null;dispatchEvent(new Event('kaartinstal'))});
 {const m=document.getElementById('main');
  try{const k=KAART.open(m);matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>k.redraw())}
  catch(e){console.error(e);m.innerHTML='<p class="melding"><b>De kaart laadt niet.</b> Controleer of alle bestanden en de map lib naast index.html staan.</p>'}}
+
+/* installeerbaar als app: sw.js bewaart de eigen bestanden */
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(e=>console.warn('Service worker niet gestart',e));
 </script>
 </body>
 </html>

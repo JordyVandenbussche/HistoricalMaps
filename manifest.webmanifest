@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Historische kaart",
+  "short_name": "Hist. kaart",
+  "description": "Historische kaarten van Vlaanderen en België op een tijdlijn, naast de kaart van nu.",
+  "lang": "nl-BE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e32be",
+  "icons": [
+    {"src": "icoon/icoon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icoon/icoon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icoon/icoon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
