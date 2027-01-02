@@ -70,3 +70,28 @@
 .kswatch{flex:none;width:14px;height:14px;border:2px solid;border-radius:3px}
 @media(max-width:820px){.kmenu{position:absolute;right:0;top:0;bottom:0;z-index:6;width:min(340px,calc(100% - 40px));box-shadow:-12px 0 28px rgba(0,0,0,.14)}
 .ktijd{gap:4px;padding:6px 18px 2px 10px}.kjaar{width:74px}.kjaar output{font-size:20px}#kwijs{display:none}.kzij{max-width:120px}.kzij.r{top:58px}}
+/* mijn locatie en meldingen */
+#klok{position:absolute;right:12px;bottom:52px;z-index:3;width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#klok .mid{opacity:0}#klok[aria-pressed=true]{color:var(--blauw);border-color:var(--blauw)}#klok[aria-pressed=true] .mid{opacity:1}#klok.volg{background:var(--blauw);color:var(--op-blauw)}
+.kmeld{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:4;width:max-content;max-width:calc(100% - 150px);padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--paper);font-size:13px;line-height:1.4}.kmeld[hidden]{display:none}
+/* de greep mag de locatiestip in het midden niet bedekken */
+.loc .kgreep{top:74%}
+.kvak{padding-bottom:env(safe-area-inset-bottom);background:var(--paper)}
+#kwaar{color:var(--blauw);font-weight:600}#kwaar[hidden]{display:none}#kwaar .num{color:inherit}
+/* gsm, ook dwars: kop weg, tijdlijn in drie lage rijen, namen als veegbare knoppen */
+@media(max-width:700px),(max-height:500px){
+header{display:none}
+.kmenu{position:absolute;right:0;top:0;bottom:0;z-index:6;width:min(340px,calc(100% - 40px));box-shadow:-12px 0 28px rgba(0,0,0,.14)}
+.kbalk{display:none}.loc .kbalk{display:flex;min-height:28px;padding:4px 12px}.kmuis,#kwijs{display:none}
+.ktijd{display:grid;grid-template-columns:44px 44px minmax(0,1fr) 44px auto;gap:0 6px;padding:6px 10px 0;align-items:center}
+.kjaar,.kspeel,.ktl{display:contents}
+#kplay,#kmin,#kplus,#ktempo{grid-row:1/3;height:40px;min-height:40px}#kplay{grid-column:1}#kmin{grid-column:2}#kplus{grid-column:4}#ktempo{grid-column:5;width:76px}
+.kjaar output{grid-column:3;grid-row:1;text-align:center;font-size:20px;line-height:22px}#kjn{grid-column:3;grid-row:2;text-align:center;line-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kticks{grid-column:1/-1;grid-row:3;position:relative;height:auto;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:6px -10px 0;padding:0 10px 2px}.kticks::-webkit-scrollbar{display:none}
+.kticks button{position:static;flex:none;width:auto;height:36px;margin:0;padding:0 12px;display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;color:var(--ink)}
+.kticks i{display:none}.kticks span{position:static;writing-mode:horizontal-tb;transform:none;line-height:1;font-size:12.5px}
+.kticks [aria-pressed=true]{background:var(--blauw);border-color:var(--blauw);color:var(--op-blauw)}
+.kas{grid-column:1/-1;grid-row:4;position:relative;top:0;margin:0 10px}#kt{grid-column:1/-1;grid-row:4;position:relative;left:0;top:0;width:100%;height:34px}.keeuw{display:none}
+#kmap .ol-scale-line{bottom:8px}.kzij.r{top:58px}.kzij{max-width:120px}
+}
+@media(max-height:500px){.ktijd{grid-template-columns:44px 44px 110px 44px 76px minmax(0,1fr);padding-bottom:0}.kticks{grid-column:6;grid-row:1/3;margin:0;padding:0}#kt,.kas{grid-row:3}#kt{height:26px}.kknop{top:12px;left:64px;display:flex}.kzij.r{top:12px}}
