@@ -3,6 +3,7 @@
    soort  xyz: tegels met {z}/{x}/{y} in Web Mercator · wmts, wms: laagnaam uit de GetCapabilities · wfs: featuretype · ohm: vectortegels met datums
    jaar   beginpunt op de tijdlijn (bij een lange opmaakperiode ongeveer het midden) · periode: wat het menu toont · kort: naam op de tijdlijn
    gebied enkel beschikbaar als het midden van de kaart in dit gebied ligt en er ver genoeg ingezoomd is; zie BRUSSEL
+   tot    (met gebied) tot dit jaar gaat de kaart voor op de andere kaarten van de tijdlijn
    badge  het protocol in het menu als dat afwijkt van de soort · crs: stelsel van een WMS (standaard EPSG:3857) · maxRes: tonen vanaf zoveel m per pixel */
 window.KAARTLAGEN=(()=>{
   const VL='https://geo.api.vlaanderen.be/',DV='© Digitaal Vlaanderen',NGI='© NGI-IGN';
@@ -20,10 +21,10 @@ window.KAARTLAGEN=(()=>{
 
     {groep:'oud',jaar:1560,periode:'ca. 1560',id:'deventer',t:'Deventer',soort:'xyz',url:'https://mapwarper.net/mosaics/tile/2567/{z}/{x}/{y}.png',bron:'mapwarper.net',uitleg:'Losse stadsplannen, dus enkel beeld rond enkele steden.'},
     {groep:'oud',jaar:1601,periode:'1601',id:'claeissens',t:'Claeissens',soort:'wms',url:VL+'histcart/wms',laag:'claeissens',bron:DV,uitleg:'Enkel het Brugse Vrije.'},
-    {groep:'oud',jaar:1711,periode:'1711',id:'brussel1711',t:'Brussel, F. Harrewijn',kort:'Harrewijn',soort:'xyz',url:'https://mapwarper.net/maps/tile/116426/{z}/{x}/{y}.png',gebied:BRUSSEL,bron:'mapwarper.net',uitleg:'Enkel beschikbaar boven Brussel.'},
+    {groep:'oud',jaar:1711,periode:'1711',id:'brussel1711',t:'Brussel, F. Harrewijn',kort:'Harrewijn',soort:'xyz',url:'https://mapwarper.net/maps/tile/116426/{z}/{x}/{y}.png',gebied:BRUSSEL,tot:1835,bron:'mapwarper.net',uitleg:'Enkel beschikbaar boven Brussel.'},
     {groep:'oud',jaar:1746,periode:'1745-1748',id:'villaret',t:'Villaret',soort:'wms',url:VL+'histcart/wms',laag:'Villaret',versie:'1.1.1',bron:DV,uitleg:'Van Gent-Doornik tot Maastricht-Luik, dus niet aan de kust.'},
     {groep:'oud',jaar:1777,periode:'1777',id:'ferraris',t:'Ferraris',soort:'xyz',badge:'WMTS',url:hist('ferraris'),bron:DV,uitleg:'Schaal ca. 1:11 520.'},
-    {groep:'oud',jaar:1835,periode:'1835',id:'brussel1835',t:'Brussel, W.B. Craan',kort:'Craan',soort:'xyz',url:'https://mapwarper.net/maps/tile/116412/{z}/{x}/{y}.png',gebied:BRUSSEL,bron:'mapwarper.net',uitleg:'Enkel beschikbaar boven Brussel.'},
+    {groep:'oud',jaar:1835,periode:'1835',id:'brussel1835',t:'Brussel, W.B. Craan',kort:'Craan',soort:'xyz',url:'https://mapwarper.net/maps/tile/116412/{z}/{x}/{y}.png',gebied:BRUSSEL,tot:1860,bron:'mapwarper.net',uitleg:'Enkel beschikbaar boven Brussel.'},
     {groep:'oud',jaar:1840,periode:'ca. 1840',id:'abw',t:'Atlas der Buurtwegen',kort:'Buurtwegen',soort:'xyz',badge:'WMTS',url:hist('abw'),bron:DV,uitleg:'Stadskernen zoals Oostende ontbreken.'},
     {groep:'oud',jaar:1850,periode:'1846-1854',id:'vandermaelen',t:'Vandermaelen',soort:'wms',url:VL+'histcart/wms',laag:'vandermaelen',bron:DV,uitleg:'Schaal 1:20 000.'},
     {groep:'oud',jaar:1860,periode:'1842-1879',id:'popp',t:'Popp',soort:'xyz',badge:'WMTS',url:hist('popp'),bron:DV,uitleg:'Kadasterkaart, schaal 1:1 250 tot 1:5 000.'},
