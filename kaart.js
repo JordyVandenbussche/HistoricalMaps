@@ -26,7 +26,10 @@ const nieuw=spec=>({spec,aan:!!st.aan[spec.id],tr:st.tr[spec.id]||0,status:''});
 let lagen=[...KAARTLAGEN.filter(l=>l.groep!=='basis'),...st.eigen].map(nieuw);
 const bases=KAARTLAGEN.filter(l=>l.groep==='basis').map(nieuw),oud=OUD.map(s=>lagen.find(l=>l.spec===s));
 let basis=bases.find(b=>b.spec.id===st.basis)||bases[0],jaar=Math.min(NU,st.jaar);
-const periode=j=>j>=NU?null:oud.filter(l=>l.spec.jaar<=j).pop()||null;
+/* l.weg: de kaart hoort bij een gebied (gebied in lagen.js) en het midden van het beeld ligt daarbuiten, of er is te ver uitgezoomd */
+const randVan=g=>ol.proj.transformExtent(g.rand,'EPSG:4326',MERC),buiten=(l,mid,zoom)=>!!l.spec.gebied&&!(zoom>=l.spec.gebied.zoom&&ol.extent.containsCoordinate(randVan(l.spec.gebied),mid));
+oud.forEach(l=>{l.weg=buiten(l,st.mid,st.zoom);if(l.weg)l.aan=false});
+const periode=j=>j>=NU?null:oud.filter(l=>!l.weg&&l.spec.jaar<=j).pop()||null;
 const naam=l=>l.spec.kort||l.spec.t,badge=l=>l.spec.badge||l.spec.soort.toUpperCase();
 const bewaar=()=>{const v=map.getView(),k=f=>Object.fromEntries(lagen.filter(f).map(l=>[l.spec.id,f(l)]));
   st={...st,mid:v.getCenter(),zoom:v.getZoom(),jaar,basis:basis.spec.id,aan:k(l=>l.aan?1:0),tr:k(l=>l.tr),eigen:lagen.filter(l=>l.spec.groep==='eigen').map(l=>l.spec)};try{localStorage.setItem('kaart2',JSON.stringify(st))}catch(e){}};
@@ -116,7 +119,7 @@ const zet=(l,t,fout)=>{l.status=t||'';l.fout=!!fout;const e=l.spec.groep==='basi
 const volg=(l,src,a,b,c)=>{let bezig=0,mis=0,goed=0;const k=()=>{if(!bezig)zet(l,mis&&!goed?'Geen beeld ontvangen: de dienst weigert of er is hier geen kaart.':'',mis&&!goed);if(!bezig)mis=goed=0};
   src.on(a,()=>{bezig++;zet(l,'Laden…')});src.on(b,()=>{bezig--;goed++;k()});src.on(c,()=>{bezig--;mis++;k()})};
 const TINT=['--tk-blauw','--tk-rood','--tk-groen','--tk-oranje','--tk-paars','--tk-magenta'];
-async function maak(l){const s=l.spec,o={opacity:1-l.tr/100,visible:l.aan};let src;
+async function maak(l){const s=l.spec,o={opacity:1-l.tr/100,visible:l.aan,...(s.gebied?{extent:randVan(s.gebied)}:{})};let src;
   if(s.soort==='wfs')return maakWfs(l,o);if(s.soort==='ohm')return maakOhm(l,o);
   if(s.soort==='wms'){src=new ol.source.ImageWMS({url:s.url,params:{LAYERS:s.laag,VERSION:s.versie==='1.1.1'?'1.1.1':'1.3.0',FORMAT:'image/png',TRANSPARENT:'TRUE',STYLES:''},projection:s.crs||MERC,ratio:1.1,attributions:s.bron});
     volg(l,src,'imageloadstart','imageloadend','imageloaderror');l.src=src;return new ol.layer.Image({...o,source:src})}
@@ -175,7 +178,7 @@ async function toon(l){if(l.aan&&!l.ol&&!l.bezig){l.bezig=true;try{const x=await
   if(l.ol){l.ol.setVisible(l.aan);l.ol.setOpacity(1-l.tr/100);if(l.spec.soort==='wfs')laadWfs(l)}if(!l.aan)zet(l,'')}
 
 /* 6a. Menu */
-const rijHtml=l=>{const s=l.spec,i=esc(s.id);return `<li data-l="${i}"><div class="krij"><label><input type="checkbox" data-a="aan"${l.aan?' checked':''}>${s.soort==='wfs'?`<i class="kswatch" style="border-color:var(${TINT[lagen.filter(x=>x.spec.soort==='wfs').indexOf(l)%6]})"></i>`:''}<span>${esc(s.t)}${s.periode?`<small>${s.periode}</small>`:''}</span></label><span class="kbadge">${badge(l)}</span><button type="button" class="kk" data-a="inst" aria-expanded="false" aria-label="Instellingen van ${esc(s.t)}" title="Instellingen">▽</button></div>
+const rijHtml=l=>{const s=l.spec,i=esc(s.id);return `<li data-l="${i}"${l.weg?' hidden':''}><div class="krij"><label><input type="checkbox" data-a="aan"${l.aan?' checked':''}>${s.soort==='wfs'?`<i class="kswatch" style="border-color:var(${TINT[lagen.filter(x=>x.spec.soort==='wfs').indexOf(l)%6]})"></i>`:''}<span>${esc(s.t)}${s.periode?`<small>${s.periode}</small>`:''}</span></label><span class="kbadge">${badge(l)}</span><button type="button" class="kk" data-a="inst" aria-expanded="false" aria-label="Instellingen van ${esc(s.t)}" title="Instellingen">▽</button></div>
 <div class="kinst" hidden><label>Transparantie <output class="num">${l.tr} %</output><input type="range" min="0" max="100" step="5" value="${l.tr}" data-a="tr"></label>${s.uitleg?`<p class="kst">${esc(s.uitleg)}</p>`:''}${s.groep==='eigen'?`<div class="kr">${s.soort==='wms'?'<button type="button" class="kk" data-a="leg">Legende</button>':''}<button type="button" class="kk" data-a="weg">Verwijderen</button></div>`:''}</div><div class="kst${l.fout?' fout':''}">${esc(l.status)}</div></li>`};
 const teken=()=>app.querySelectorAll('.klg').forEach(u=>u.innerHTML=(u.dataset.g==='oud'?oud:lagen.filter(l=>l.spec.groep===u.dataset.g)).map(rijHtml).join(''));
 const bij=e=>{const li=e.target.closest('[data-l]');return li&&lagen.find(l=>l.spec.id===li.dataset.l)};
@@ -205,7 +208,7 @@ function zetJaar(j,houd){jaar=Math.max(J0,Math.min(NU,j));const p=periode(jaar);
 let raf=0;
 function werkBij(){const p=periode(jaar),i=oud.indexOf(p),f=j=>(j-J0)/(NU-J0)*100,zicht=oud.filter(l=>l.aan),t=$('kt');
   t.value=jaar;$('kj').textContent=jaar;$('kjn').textContent=p?.aan?naam(p):jaar>=NU?'vandaag':'geen oude kaart';t.setAttribute('aria-valuetext',jaar+', '+$('kjn').textContent);
-  $('kper').hidden=!p;if(p){const e=oud[i+1]?.spec.jaar??NU;$('kper').style.left=f(p.spec.jaar)+'%';$('kper').style.width=f(e)-f(p.spec.jaar)+'%'}
+  $('kper').hidden=!p;if(p){const e=oud.slice(i+1).find(l=>!l.weg)?.spec.jaar??NU;$('kper').style.left=f(p.spec.jaar)+'%';$('kper').style.width=f(e)-f(p.spec.jaar)+'%'}
   $('kticks').querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k<oud.length?oud[k].aan:jaar>=NU));
   houdInBeeld();$('kzl').textContent=zicht.length?zicht.map(l=>`${naam(l)} ${l.spec.periode}`).join(' + '):'';$('kzr').textContent=naam(basis)+(basis.spec.soort==='ohm'?' '+jaar:'');
   $('kswipe').hidden=!balkZicht();if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(basis.vt)basis.vt.changed();map.render()})}
@@ -214,9 +217,17 @@ $('kticks').innerHTML=[...oud.map(l=>`<button type="button" title="${esc(l.spec.
 $('kticks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pauze();const l=oud[[...$('kticks').children].indexOf(b)];oud.forEach(x=>x.aan!==(x===l)&&zetAan(x,x===l));zetJaar(l?l.spec.jaar:NU,true);bewaar()});
 $('keeuw').innerHTML=[1600,1700,1800,1900,2000].map(j=>`<span style="left:${(j-J0)/(NU-J0)*100}%">${j}</span>`).join('');
 /* labels schuiven opzij als ze te dicht bij elkaar staan; het streepje wijst naar het juiste jaar */
-function legLabels(){const w=$('kticks').clientWidth,g=18,x=[...oud.map(l=>l.spec.jaar),NU].map(j=>(j-J0)/(NU-J0)*w),q=[...x];
+function legLabels(){const w=$('kticks').clientWidth,g=18,x=[...oud.filter(l=>!l.weg).map(l=>l.spec.jaar),NU].map(j=>(j-J0)/(NU-J0)*w),q=[...x];
   for(let i=1;i<q.length;i++)q[i]=Math.max(q[i],q[i-1]+g);q[q.length-1]=Math.min(q[q.length-1],w);for(let i=q.length-2;i>=0;i--)q[i]=Math.min(q[i],q[i+1]-g);
-  [...$('kticks').children].forEach((b,i)=>{b.style.left=q[i]+'px';const d=x[i]-q[i],s=b.firstChild.style;s.height=Math.hypot(d,14)+'px';s.transform=`rotate(${-Math.atan2(d,14)}rad)`})}
+  [...$('kticks').children].filter(b=>!b.hidden).forEach((b,i)=>{b.style.left=q[i]+'px';const d=x[i]-q[i],s=b.firstChild.style;s.height=Math.hypot(d,14)+'px';s.transform=`rotate(${-Math.atan2(d,14)}rad)`})}
+
+/* kaarten van een gebied komen erbij of verdwijnen als je er binnenkomt of weggaat. Stond er een oude kaart aan, dan volgt die de tijdlijn */
+const toonWeg=()=>oud.forEach((l,i)=>{$('kticks').children[i].hidden=l.weg;const r=rij(l);if(r)r.hidden=l.weg});
+function gebieden(){const v=map.getView(),anders=oud.filter(l=>l.weg!==buiten(l,v.getCenter(),v.getZoom()));if(!anders.length)return;
+  const had=oud.some(l=>l.aan);anders.forEach(l=>{l.weg=!l.weg;if(l.weg&&l.aan)zetAan(l,false)});
+  const p=periode(jaar);if(had&&!st.uit){if(p!==vorige)oud.forEach(l=>l.aan!==(l===p)&&zetAan(l,l===p));else if(p&&!oud.some(l=>l.aan))zetAan(p,true)}
+  vorige=p;toonWeg();legLabels();werkBij()}
+toonWeg();
 
 /* 6b bis. Afspelen: het jaar volgt de klok, zodat een trage pc jaren overslaat in plaats van te vertragen */
 let speelt=0,spT=0,spJ=0;
@@ -322,7 +333,7 @@ $('kga').addEventListener('submit',e=>{e.preventDefault();const g=v=>{v=v.replac
 /* 8. Start en stop */
 let dood=false;
 const schaal=()=>{const s=res()/.00028,r=10**Math.max(0,Math.floor(Math.log10(s))-1);$('ksch').textContent='1:'+nl(Math.round(s/r)*r)};
-map.on('moveend',()=>{if(dood)return;schaal();bewaar();lagen.forEach(l=>l.spec.soort==='wfs'&&laadWfs(l))});
+map.on('moveend',()=>{if(dood)return;schaal();gebieden();bewaar();lagen.forEach(l=>l.spec.soort==='wfs'&&laadWfs(l))});
 $('kreset').addEventListener('click',()=>{pauze();st.uit=null;lagenKnop();map.getView().setRotation(0);lagen.filter(l=>l.spec.groep==='eigen').forEach(weg);sluit();lagen.forEach(l=>{l.tr=0;l.aan=!!BEGIN.aan[l.spec.id];toon(l)});teken();
   basis.aan=false;toon(basis);basis=bases[0];basis.aan=true;toon(basis);$('kbasis').value=basis.spec.id;st.balkAan=$('kbaan').checked=true;zetBalk(BEGIN.balk);zetJaar(BEGIN.jaar,true);map.getView().setCenter(BEGIN.mid);map.getView().setZoom(BEGIN.zoom);bewaar()});
 const ro=new ResizeObserver(()=>{maat();legLabels()});ro.observe(document.querySelector('header'));ro.observe($('kticks'));addEventListener('resize',maat);
