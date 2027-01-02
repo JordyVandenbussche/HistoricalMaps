@@ -18,6 +18,8 @@ Open de site via GitHub Pages, of open `index.html` rechtstreeks in een browser.
 
 - **Mijn locatie** (ronde knop rechtsonder): toont de plaats met de nauwkeurigheid en laat de kaart volgen. Zelf slepen stopt het volgen; nog eens tikken volgt opnieuw of zet de locatie uit. De locatie wordt niet opgeslagen. De kaartdiensten zien wel welk stuk kaart opgevraagd wordt.
 
+- **Kaarten per gebied:** Harrewijn (1711) en Craan (1835) verschijnen enkel boven Brussel: het midden van het beeld in het gewest of tot ongeveer 3 km errond, vanaf zoomniveau 11,5. Het gebied staat als `BRUSSEL` in `lagen.js`.
+
 ## Als app
 
 De kaart is te installeren vanaf de website: op Android via **Kaartlagen → Installeren** of het menu van Chrome, op iPhone en iPad via het deelmenu met **Zet op beginscherm**. De app zelf opent ook zonder verbinding, de kaartbeelden hebben internet nodig.

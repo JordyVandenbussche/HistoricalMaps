@@ -95,3 +95,5 @@ header{display:none}
 #kmap .ol-scale-line{bottom:8px}.kzij.r{top:58px}.kzij{max-width:120px}
 }
 @media(max-height:500px){.ktijd{grid-template-columns:44px 44px 110px 44px 76px minmax(0,1fr);padding-bottom:0}.kticks{grid-column:6;grid-row:1/3;margin:0;padding:0}#kt,.kas{grid-row:3}#kt{height:26px}.kknop{top:12px;left:64px;display:flex}.kzij.r{top:12px}}
+/* kaarten die enkel in een gebied beschikbaar zijn */
+.kticks button[hidden],.klg li[hidden]{display:none}
